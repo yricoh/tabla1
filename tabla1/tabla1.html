@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="es" data-bs-theme="light">
+  <head>
+    <title>Planificador Semanal</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- Bootstrap CSS v5.3.8 -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      crossorigin="anonymous"
+    />
+    <!-- Bootstrap Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+
+    <style>
+      :root {
+        --plan-primary: #6f42c1;
+        --plan-primary-hover: #59339d;
+        --plan-header-bg: #fbe7ec;
+        --plan-border: #8a2be2;
+        --plan-surface: #ffffff;
+        --plan-text: #2c3e50;
+      }
+
+      body {
+        color: var(--plan-text);
+        background-color: #f8f7fb;
+      }
+
+      .plan-titulo {
+        font-family: Georgia, "Times New Roman", Times, serif;
+        color: var(--plan-primary);
+      }
+
+      .plan-tabla th {
+        background-color: var(--plan-header-bg) !important;
+        color: var(--plan-primary) !important;
+        border-color: var(--plan-border) !important;
+        text-align: center;
+      }
+
+      .plan-tabla tbody {
+        min-height: 150px;
+      }
+
+      .plan-tabla td {
+        font-family: "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif;
+        font-size: 1.125rem;
+        border-color: var(--plan-border) !important;
+        vertical-align: top;
+        padding: 0.75rem;
+        background-color: var(--plan-surface);
+        white-space: pre-line;
+      }
+
+      .btn-plan {
+        background-color: var(--plan-primary);
+        border-color: var(--plan-primary);
+        color: #ffffff;
+      }
+
+      .btn-plan:hover,
+      .btn-plan:focus {
+        background-color: var(--plan-primary-hover);
+        border-color: var(--plan-primary-hover);
+        color: #ffffff;
+      }
+
+      /* REGLAS DE IMPRESIÓN CON MÁXIMA PRIORIDAD */
+      @media print {
+        .no-imprimir,
+        .d-print-none,
+        .modal,
+        .modal-backdrop,
+        button,
+        .btn,
+        [onclick] {
+          display: none !important;
+          visibility: hidden !important;
+          opacity: 0 !important;
+          border: none !important;
+          outline: none !important;
+          box-shadow: none !important;
+          background: transparent !important;
+          width: 0 !important;
+          height: 0 !important;
+          margin: 0 !important;
+          padding: 0 !important;
+        }
+
+        body {
+          background-color: #ffffff !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="no-imprimir d-print-none">
+      <!-- Menú de navegación opcional -->
+    </header>
+
+    <main class="py-4 py-md-5">
+      <div class="container">
+        <h1 class="plan-titulo display-4 text-center mb-4">
+          Planifica tu semana
+        </h1>
+
+        <!-- TABLA RESPONSIVA -->
+        <div class="table-responsive my-4 shadow-sm rounded-3">
+          <table class="table table-bordered align-middle plan-tabla mb-0">
+            <thead>
+              <tr>
+                <th scope="col">Domingo</th>
+                <th scope="col">Lunes</th>
+                <th scope="col">Martes</th>
+                <th scope="col">Miércoles</th>
+                <th scope="col">Jueves</th>
+                <th scope="col">Viernes</th>
+                <th scope="col">Sábado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="height: 150px;">
+                <td id="demo_dom"></td>
+                <td id="demo_lun"></td>
+                <td id="demo_mar"></td>
+                <td id="demo_mie"></td>
+                <td id="demo_jue"></td>
+                <td id="demo_vie"></td>
+                <td id="demo_sab"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- BOTONES DE ACCIÓN (OCULTOS AL IMPRIMIR) -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 no-imprimir d-print-none">
+          <div class="d-flex flex-wrap gap-2">
+            <button
+              type="button"
+              class="btn btn-plan px-4 py-2 rounded-3 shadow-sm fw-semibold"
+              data-bs-toggle="modal"
+              data-bs-target="#modalPlanificacion"
+            >
+              <i class="bi bi-calendar2-plus me-1"></i> Planificar
+            </button>
+
+            <button
+              type="button"
+              id="btnLimpiarPlan"
+              class="btn btn-outline-secondary px-3 py-2 rounded-3"
+            >
+              <i class="bi bi-eraser me-1"></i> Limpiar
+            </button>
+          </div>
+
+          <button
+            type="button"
+            class="btn btn-plan px-3 py-2 rounded-3 shadow-sm"
+            onclick="window.print()"
+            aria-label="Imprimir planificación"
+            title="Imprimir planificación"
+          >
+            <i class="bi bi-printer fs-5"></i>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- MODAL DE PLANIFICACIÓN SEMANAL -->
+    <div
+      class="modal fade no-imprimir d-print-none"
+      id="modalPlanificacion"
+      tabindex="-1"
+      aria-labelledby="modalPlanificacionLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content rounded-4 border-0 shadow">
+          <div class="modal-header border-bottom px-4 py-3">
+            <h2 class="modal-title fs-5 fw-bold plan-titulo mb-0" id="modalPlanificacionLabel">
+              <i class="bi bi-calendar-week me-2"></i>Actividades de la semana
+            </h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+
+          <form id="formPlanificacion">
+            <div class="modal-body px-4 py-3">
+              <p class="text-muted small mb-3">
+                Escribe las actividades de cada día y pulsa <strong>Guardar en la tabla</strong>.
+              </p>
+
+              <div class="row g-3">
+                <div class="col-12 col-md-6">
+                  <label for="input_dom" class="form-label fw-semibold">Domingo</label>
+                  <input type="text" class="form-control" id="input_dom" placeholder="Ej. Descanso o familia" />
+                </div>
+                <div class="col-12 col-md-6">
+                  <label for="input_lun" class="form-label fw-semibold">Lunes</label>
+                  <input type="text" class="form-control" id="input_lun" placeholder="Actividad para el lunes" />
+                </div>
+                <div class="col-12 col-md-6">
+                  <label for="input_mar" class="form-label fw-semibold">Martes</label>
+                  <input type="text" class="form-control" id="input_mar" placeholder="Actividad para el martes" />
+                </div>
+                <div class="col-12 col-md-6">
+                  <label for="input_mie" class="form-label fw-semibold">Miércoles</label>
+                  <input type="text" class="form-control" id="input_mie" placeholder="Actividad para el miércoles" />
+                </div>
+                <div class="col-12 col-md-6">
+                  <label for="input_jue" class="form-label fw-semibold">Jueves</label>
+                  <input type="text" class="form-control" id="input_jue" placeholder="Actividad para el jueves" />
+                </div>
+                <div class="col-12 col-md-6">
+                  <label for="input_vie" class="form-label fw-semibold">Viernes</label>
+                  <input type="text" class="form-control" id="input_vie" placeholder="Actividad para el viernes" />
+                </div>
+                <div class="col-12">
+                  <label for="input_sab" class="form-label fw-semibold">Sábado</label>
+                  <input type="text" class="form-control" id="input_sab" placeholder="Actividad para el sábado" />
+                </div>
+              </div>
+            </div>
+
+            <div class="modal-footer border-top px-4 py-3">
+              <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">
+                Cancelar
+              </button>
+              <button type="submit" class="btn btn-plan rounded-pill px-4 fw-semibold">
+                <i class="bi bi-check2-circle me-1"></i>Guardar en la tabla
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <footer class="no-imprimir d-print-none"></footer>
+
+    <!-- Bootstrap JavaScript Bundle -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+      crossorigin="anonymous"
+    ></script>
+
+    <script>
+      (() => {
+        const CLAVE_STORAGE = "rhy_planificacion_semanal_v1";
+        const DIAS = [
+          { key: "dom", celdaId: "demo_dom", inputId: "input_dom" },
+          { key: "lun", celdaId: "demo_lun", inputId: "input_lun" },
+          { key: "mar", celdaId: "demo_mar", inputId: "input_mar" },
+          { key: "mie", celdaId: "demo_mie", inputId: "input_mie" },
+          { key: "jue", celdaId: "demo_jue", inputId: "input_jue" },
+          { key: "vie", celdaId: "demo_vie", inputId: "input_vie" },
+          { key: "sab", celdaId: "demo_sab", inputId: "input_sab" },
+        ];
+
+        const modalEl = document.getElementById("modalPlanificacion");
+        const formEl = document.getElementById("formPlanificacion");
+        const btnLimpiarEl = document.getElementById("btnLimpiarPlan");
+
+        function leerDatosActuales() {
+          const datos = {};
+          DIAS.forEach((dia) => {
+            const celda = document.getElementById(dia.celdaId);
+            datos[dia.key] = celda ? celda.textContent.trim() : "";
+          });
+          return datos;
+        }
+
+        function volcarEnTabla(datos) {
+          DIAS.forEach((dia) => {
+            const celda = document.getElementById(dia.celdaId);
+            if (celda) {
+              celda.textContent = (datos[dia.key] || "").trim();
+            }
+          });
+        }
+
+        function rellenarFormularioDesdeTabla() {
+          DIAS.forEach((dia) => {
+            const celda = document.getElementById(dia.celdaId);
+            const input = document.getElementById(dia.inputId);
+            if (celda && input) {
+              input.value = celda.textContent.trim();
+            }
+          });
+        }
+
+        function guardarStorage(datos) {
+          try {
+            localStorage.setItem(CLAVE_STORAGE, JSON.stringify(datos));
+          } catch (e) {
+            // Ignorar si localStorage no está disponible
+          }
+        }
+
+        function cargarStorage() {
+          try {
+            const raw = localStorage.getItem(CLAVE_STORAGE);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              volcarEnTabla(parsed);
+            }
+          } catch (e) {
+            // Ignorar JSON corrupto
+          }
+        }
+
+        if (modalEl) {
+          modalEl.addEventListener("show.bs.modal", rellenarFormularioDesdeTabla);
+          modalEl.addEventListener("shown.bs.modal", () => {
+            const primerInput = document.getElementById("input_dom");
+            if (primerInput) primerInput.focus();
+          });
+        }
+
+        if (formEl) {
+          formEl.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const nuevosDatos = {};
+            DIAS.forEach((dia) => {
+              const input = document.getElementById(dia.inputId);
+              nuevosDatos[dia.key] = input ? input.value.trim() : "";
+            });
+
+            volcarEnTabla(nuevosDatos);
+            guardarStorage(nuevosDatos);
+
+            if (modalEl) {
+              const instancia = bootstrap.Modal.getInstance(modalEl);
+              if (instancia) instancia.hide();
+            }
+          });
+        }
+
+        if (btnLimpiarEl) {
+          btnLimpiarEl.addEventListener("click", () => {
+            const vacios = {};
+            DIAS.forEach((dia) => {
+              vacios[dia.key] = "";
+            });
+            volcarEnTabla(vacios);
+            guardarStorage(vacios);
+          });
+        }
+
+        cargarStorage();
+      })();
+    </script>
+  </body>
+</html>
